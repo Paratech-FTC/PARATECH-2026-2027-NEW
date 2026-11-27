@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp(name = "Teste Odometria")
+@TeleOp(name = "Testezinho TELEOP")
 public class TELEOPTESTE extends OpMode {
 
     private PinpointLocalizer localizer;
@@ -47,11 +47,10 @@ public class TELEOPTESTE extends OpMode {
         telemetry.addData("Y", pose.y());
         telemetry.addData("Heading", pose.heading());
 
-        telemetry.addData("Intake ativo?",intake.isBusy());
 
         telemetry.update();
     }
-    private void subsystems(){
+    public void subsystems(){
         if (gamepad1.right_bumper){
             intake.setPower(1.0);
         } else if (gamepad1.left_bumper) {
