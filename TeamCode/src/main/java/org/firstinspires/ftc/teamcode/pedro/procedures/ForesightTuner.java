@@ -263,7 +263,7 @@ class StrafeVelocity extends TuningOpMode<Double> {
                 end = true;
                 drivetrain.stop();
             } else {
-                drivetrain.drive(power, false);
+                drivetrain.drive(power, true);
                 double currentVelocity = Math.abs(localizer.twist().toVector2D().y());
                 velocities.addLast(currentVelocity);
                 velocities.removeFirst();
