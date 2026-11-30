@@ -3,19 +3,23 @@ package org.firstinspires.ftc.teamcode.pedro;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.pedro.subsystems.IntakeSubsystem;
+
 import com.pedropathing.math.Pose;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.subsystems.DriveSubsystem;
+import org.firstinspires.ftc.teamcode.pedro.subsystems.IntakeSubsystem;
 
 @TeleOp(name = "Testezinho TELEOP")
 public class TELEOPTESTE extends OpMode {
 
     private PinpointLocalizer localizer;
-    private DcMotor intake;
+    private DriveSubsystem drivetrain;
+    private IntakeSubsystem intake;
+
+    private double fieldHeadingOffset;
+    private boolean backAnterior;
+
     @Override
     public void init() {
 
@@ -25,38 +29,98 @@ public class TELEOPTESTE extends OpMode {
         );
 
         localizer.setPose(Pose.zero());
+
+        drivetrain = new DriveSubsystem(hardwareMap);
+        intake = new IntakeSubsystem(hardwareMap);
+
+        telemetry.addLine("TELEOP INICIALIZADA");
+        telemetry.addLine("Controle Field-Centric");
+        telemetry.update();
     }
 
     @Override
-    public void init_loop() {
-        atualizarTelemetria();
+    public void start() {
+
+        localizer.update();
+
+        fieldHeadingOffset = localizer.pose().heading();
+
+        backAnterior = gamepad1.back;
     }
 
     @Override
     public void loop() {
-        atualizarTelemetria();
-    }
-
-    private void atualizarTelemetria() {
 
         localizer.update();
 
         Pose pose = localizer.pose();
 
+        // Reset da referência da arena
+        boolean backAtual = gamepad1.back;
+
+        if (backAtual && !backAnterior) {
+            fieldHeadingOffset = pose.heading();
+        }
+
+        backAnterior = backAtual;
+
+        // Heading relativo à arena
+        double fieldHeading = pose.heading() - fieldHeadingOffset;
+
+        // Controle Field-Centric
+        drivetrain.driveFieldCentric(
+                -gamepad1.left_stick_y,
+                gamepad1.left_stick_x,
+                gamepad1.right_stick_x,
+                fieldHeading
+        );
+
+        // Controle do Intake
+        controlarIntake();
+
+        // Telemetria
         telemetry.addData("X", pose.x());
         telemetry.addData("Y", pose.y());
-        telemetry.addData("Heading", pose.heading());
 
+        telemetry.addData(
+                "Heading Pinpoint",
+                Math.toDegrees(pose.heading())
+        );
+
+        telemetry.addData(
+                "Heading Arena",
+                Math.toDegrees(fieldHeading)
+        );
+
+        telemetry.addData(
+                "Intake",
+                gamepad1.right_bumper ? "Sentido 1" :
+                        gamepad1.left_bumper ? "Sentido 2" : "Parado"
+        );
+        telemetry.addData("Intake RPM", "%.1f", intake.getRPM());
+
+        telemetry.addLine("BACK = redefinir frente da arena");
 
         telemetry.update();
     }
-    public void subsystems(){
-        if (gamepad1.right_bumper){
-            intake.setPower(1.0);
+
+    private void controlarIntake() {
+
+        if (gamepad1.right_bumper) {
+            intake.runIntake(1.0);
+
         } else if (gamepad1.left_bumper) {
-            intake.setPower(-1.0);
-        } else{
-            intake.setPower(0);
+            intake.runIntake(-1.0);
+
+        } else {
+            intake.runIntake(0);
         }
+    }
+
+    @Override
+    public void stop() {
+
+        drivetrain.stop();
+        intake.runIntake(0);
     }
 }
