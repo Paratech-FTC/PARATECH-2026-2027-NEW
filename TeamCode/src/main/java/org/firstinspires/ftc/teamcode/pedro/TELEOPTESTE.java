@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.pedro;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -10,7 +9,7 @@ import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import org.firstinspires.ftc.teamcode.pedro.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.pedro.subsystems.IntakeSubsystem;
 
-@TeleOp(name = "TestezindtTELEOP")
+@TeleOp(name = "Testezinho TELEOP")
 public class TELEOPTESTE extends OpMode {
 
     private PinpointLocalizer localizer;
@@ -34,7 +33,6 @@ public class TELEOPTESTE extends OpMode {
         intake = new IntakeSubsystem(hardwareMap);
 
         telemetry.addLine("TELEOP INICIALIZADA");
-        telemetry.addLine("Controle Field-Centric");
         telemetry.update();
     }
 
@@ -55,7 +53,7 @@ public class TELEOPTESTE extends OpMode {
 
         Pose pose = localizer.pose();
 
-        // Reset da referência da arena
+        // Reset da referência da frente da arena
         boolean backAtual = gamepad1.back;
 
         if (backAtual && !backAnterior) {
@@ -67,9 +65,9 @@ public class TELEOPTESTE extends OpMode {
         // Heading relativo à arena
         double fieldHeading = pose.heading() - fieldHeadingOffset;
 
-        // Controle Field-Centric
+        // Controle do drivetrain
         drivetrain.driveFieldCentric(
-                -gamepad1.left_stick_y,
+                gamepad1.left_stick_y,
                 gamepad1.left_stick_x,
                 gamepad1.right_stick_x,
                 fieldHeading
@@ -97,7 +95,6 @@ public class TELEOPTESTE extends OpMode {
                 gamepad1.right_bumper ? "Sentido 1" :
                         gamepad1.left_bumper ? "Sentido 2" : "Parado"
         );
-        telemetry.addData("Intake RPM", "%.1f", intake.getRPM());
 
         telemetry.addLine("BACK = redefinir frente da arena");
 
@@ -106,10 +103,10 @@ public class TELEOPTESTE extends OpMode {
 
     private void controlarIntake() {
 
-        if (gamepad1.right_bumper) {
+        if (gamepad1.right_trigger_pressed) {
             intake.runIntake(1.0);
 
-        } else if (gamepad1.left_bumper) {
+        } else if (gamepad1.left_trigger_pressed) {
             intake.runIntake(-1.0);
 
         } else {

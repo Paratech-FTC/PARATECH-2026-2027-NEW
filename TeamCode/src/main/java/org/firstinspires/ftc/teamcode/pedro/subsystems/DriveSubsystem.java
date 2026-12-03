@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.pedro.subsystems;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -21,6 +20,7 @@ public class DriveSubsystem {
     private static final double DEADZONE = 0.12;
 
     private static final boolean ROTACAO_PRIORITARIA = true;
+    private static final boolean TRAVAR_DIRECOES = true;
 
     public DriveSubsystem(HardwareMap hardwareMap) {
 
@@ -29,6 +29,7 @@ public class DriveSubsystem {
         frontRight = hardwareMap.get(DcMotor.class, "FrontRight");
         backRight = hardwareMap.get(DcMotor.class, "BackRight");
 
+        // Mesma configuração do código original
         frontLeft.setDirection(DcMotorSimple.Direction.FORWARD);
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -54,17 +55,33 @@ public class DriveSubsystem {
             double heading
     ) {
 
-        double y = DRIVE_SIGN * deadzone(forward);
+        double y = -DRIVE_SIGN * deadzone(forward);
         double x = STRAFE_SIGN * deadzone(strafe);
         double rx = TURN_SIGN * deadzone(turn);
 
-        // Prioridade de rotação
+        // Travar movimentação nas oito direções
+        if (TRAVAR_DIRECOES) {
+
+            double magnitude = Math.min(Math.hypot(x, y), 1.0);
+
+            if (magnitude > 0) {
+
+                double passo = Math.PI / 4.0;
+                double angulo = Math.atan2(y, x);
+                double angulo8 = Math.round(angulo / passo) * passo;
+
+                x = magnitude * Math.cos(angulo8);
+                y = magnitude * Math.sin(angulo8);
+            }
+        }
+
+        // Rotação tem prioridade
         if (ROTACAO_PRIORITARIA && rx != 0) {
             x = 0;
             y = 0;
         }
 
-        // Correção do heading
+        // Corrigir sinal do heading, se necessário
         double robotHeading = HEADING_SIGN * heading;
 
         // Transformação Field-Centric
@@ -74,8 +91,10 @@ public class DriveSubsystem {
         double rotY = x * Math.sin(-robotHeading)
                 + y * Math.cos(-robotHeading);
 
-        x = rotX * STRAFE_FACTOR;
+        x = rotX;
         y = rotY;
+
+        x *= STRAFE_FACTOR;
 
         // Mistura mecanum
         double denominator = Math.max(
