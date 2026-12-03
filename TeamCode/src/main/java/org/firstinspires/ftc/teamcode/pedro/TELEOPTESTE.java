@@ -10,7 +10,7 @@ import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import org.firstinspires.ftc.teamcode.pedro.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.pedro.subsystems.IntakeSubsystem;
 
-@TeleOp(name = "Testezinho TELEOP")
+@TeleOp(name = "TestezinhoTELEOP")
 public class TELEOPTESTE extends OpMode {
 
     private PinpointLocalizer localizer;
