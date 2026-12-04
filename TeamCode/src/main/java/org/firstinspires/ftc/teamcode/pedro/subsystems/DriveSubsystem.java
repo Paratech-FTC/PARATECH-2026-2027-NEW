@@ -48,6 +48,52 @@ public class DriveSubsystem {
         stop();
     }
 
+    public void driveRobotCentric(
+            double forward,
+            double strafe,
+            double turn
+
+    ) {
+
+        double y = -DRIVE_SIGN * deadzone(forward);
+        double x = STRAFE_SIGN * deadzone(strafe);
+        double rx = TURN_SIGN * deadzone(turn);
+        x *= STRAFE_FACTOR;
+
+        // Travar movimentação nas oito direções
+        if (TRAVAR_DIRECOES) {
+
+            double magnitude = Math.min(Math.hypot(x, y), 1.0);
+
+            if (magnitude > 0) {
+
+                double passo = Math.PI / 4.0;
+                double angulo = Math.atan2(y, x);
+                double angulo8 = Math.round(angulo / passo) * passo;
+
+                x = magnitude * Math.cos(angulo8);
+                y = magnitude * Math.sin(angulo8);
+            }
+        }
+
+        // Mistura mecanum
+        double denominator = Math.max(
+                Math.abs(y) + Math.abs(x) + Math.abs(rx),
+                1.0
+        );
+
+        double frontLeftPower = (y + x + rx) / denominator;
+        double backLeftPower = (y - x + rx) / denominator;
+        double frontRightPower = (y - x - rx) / denominator;
+        double backRightPower = (y + x - rx) / denominator;
+
+        setMotorPowers(
+                frontLeftPower,
+                backLeftPower,
+                frontRightPower,
+                backRightPower
+        );
+    }
     public void driveFieldCentric(
             double forward,
             double strafe,

@@ -66,11 +66,10 @@ public class TELEOPTESTE extends OpMode {
         double fieldHeading = pose.heading() - fieldHeadingOffset;
 
         // Controle do drivetrain
-        drivetrain.driveFieldCentric(
+        drivetrain.driveRobotCentric(
                 gamepad1.left_stick_y,
-                gamepad1.left_stick_x,
-                gamepad1.right_stick_x,
-                fieldHeading
+                gamepad1.left_stick_x  ,
+                gamepad1.right_stick_x
         );
 
         // Controle do Intake
@@ -102,11 +101,22 @@ public class TELEOPTESTE extends OpMode {
     }
 
     private void controlarIntake() {
+        //Código para os bumpers do controle ao invés dos triggers
 
-        if (gamepad1.right_trigger_pressed) {
+        /* if (gamepad1.right_bumper) {
             intake.runIntake(1.0);
 
-        } else if (gamepad1.left_trigger_pressed) {
+        } else if (gamepad1.left_bumper) {
+            intake.runIntake(-1.0);
+
+        } else {
+            intake.runIntake(0);
+        } */
+
+        if (gamepad1.right_bumper) {
+            intake.runIntake(1.0);
+
+        } else if (gamepad1.left_bumper) {
             intake.runIntake(-1.0);
 
         } else {
