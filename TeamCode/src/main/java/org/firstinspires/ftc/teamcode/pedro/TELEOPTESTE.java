@@ -71,10 +71,11 @@ public class TELEOPTESTE extends OpMode {
         double fieldHeading = pose.heading() - fieldHeadingOffset;
 
         // Drivetrain
-        drivetrain.driveRobotCentric(
+        drivetrain.driveFieldCentric(
                 gamepad1.left_stick_y,
                 gamepad1.left_stick_x,
-                gamepad1.right_stick_x
+                gamepad1.right_stick_x,
+                fieldHeading
         );
 
         // Mecanismos
@@ -99,7 +100,7 @@ public class TELEOPTESTE extends OpMode {
     }
 
     private void controlarIntake() {
-        //Controlar Inttake
+        //Controlar Intake
         if (gamepad1.right_bumper) {
             intake.runIntake(1.0);
         } else if (gamepad1.left_bumper) {
